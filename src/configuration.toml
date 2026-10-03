@@ -1,0 +1,5 @@
+# Configuration settings for the simulation
+
+
+[transation.settings]
+averageTimeToCompleteSeconds = 15
