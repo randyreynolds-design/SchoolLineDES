@@ -18,9 +18,13 @@ teacherTalkChance = 0.05
 minTeacherTalkTimeMinutes = 0.5
 maxTeacherTalkTimeMinutes = 1
 
+# time to move from one loading/unloading zone to the next
+minZoneMoveTimeMinutes = 0.04 # 2.5 seconds
+maxZoneMoveTimeMinutes = 0.08 # 5 seconds
+
 # early arrivers
-minNumEarlyArrivers = 3
-maxNumEarlyArrivers = 5
+minNumEarlyArrivers = 1
+maxNumEarlyArrivers = 3
 
 # loading/unloading zone definition
 [[loadingUnloadingZones]]

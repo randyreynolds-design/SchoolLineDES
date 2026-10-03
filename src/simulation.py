@@ -45,6 +45,7 @@ def runSimulation(config):
 
         ## car arrived
         arrivalTime = env.now
+        print(f" ⚠️{env.now:.2f}: {name} arrived")
 
         ## if the first spot isn't open, they sit in the queue until it frees up
         if not carLoop.isSpotFree(firstLoadingUnloadingSpot):
@@ -95,6 +96,11 @@ def runSimulation(config):
                         yield nextReq
                         carLoop.spotOccupants[nextSpot] = name
                         carLoop.spotOccupants[currentSpot] = None
+
+                        # time to move to the next spot
+                        driveDuration = random.uniform(config["minZoneMoveTimeMinutes"], config["maxZoneMoveTimeMinutes"])
+                        yield env.timeout(driveDuration)
+
                         currentSpot = nextSpot
                         print(f" 📥{env.now:.2f}: {name} moved forward. Current spot: {currentSpot}")
                 else:
