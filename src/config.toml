@@ -1,0 +1,48 @@
+# Configuration settings for the simulation
+
+# seed for randomizer
+randomSeed = 42
+
+# Loading/Unloading window
+loadingUnloadingWindowMinutes = 15
+
+# how often cars arrive
+averageArrivalIntervalMinutes = 0.5
+
+# loading/unloading time in seconds
+minTimeLoadUnloadMinutes = 0.5
+maxTimeLoadUnloadMinutes = 1
+
+# chance of a teacher talking to a parent and the duration
+teacherTalkChance = 0.05
+minTeacherTalkTimeMinutes = 0.5
+maxTeacherTalkTimeMinutes = 1
+
+# early arrivers
+minNumEarlyArrivers = 3
+maxNumEarlyArrivers = 5
+
+# loading/unloading zone definition
+[[loadingUnloadingZones]]
+name = "Room 1"
+numStudents = 15
+
+[[loadingUnloadingZones]]
+name = "Room 2"
+numStudents = 15
+
+[[loadingUnloadingZones]]
+name = "Room 3"
+numStudents = 15
+
+##[[loadingUnloadingZones]]
+##name = "Room 4"
+##numStudents = 15
+
+##[[loadingUnloadingZones]]
+##name = "Room 5"
+##numStudents = 15
+
+##[[loadingUnloadingZones]]
+##name = "Room 6"
+##numStudents = 15
