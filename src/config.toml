@@ -9,6 +9,11 @@ loadingUnloadingWindowMinutes = 15
 # how often cars arrive
 averageArrivalIntervalMinutes = 0.5
 
+# peak window
+peakStartMinute = 5
+peakDurationMin = 10
+peakHourRatio = 0.9
+
 # loading/unloading time in seconds
 minTimeLoadUnloadMinutes = 0.5
 maxTimeLoadUnloadMinutes = 1
@@ -29,15 +34,15 @@ maxNumEarlyArrivers = 3
 # loading/unloading zone definition
 [[loadingUnloadingZones]]
 name = "Room 1"
-numStudents = 15
+numStudents = 20
 
 [[loadingUnloadingZones]]
 name = "Room 2"
-numStudents = 15
+numStudents = 20
 
 [[loadingUnloadingZones]]
 name = "Room 3"
-numStudents = 15
+numStudents = 20
 
 ##[[loadingUnloadingZones]]
 ##name = "Room 4"
