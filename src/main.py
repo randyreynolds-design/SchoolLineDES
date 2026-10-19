@@ -23,7 +23,7 @@ def main() -> None:
         ## print the configuration for debugging purposes
         ##print("Config:\r\n" + tomlkit.dumps(config))
 
-    runSimulation(config)
+    runSimulation(config, "run1")
    
 
 if __name__ == "__main__":
