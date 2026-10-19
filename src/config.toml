@@ -33,24 +33,26 @@ MAX_ZONE_MOVE_TIME_MIN = 0.08 # 5 seconds
 MIN_NUM_EARLY_ARRIVERS = 1
 MAX_NUM_EARLY_ARRIVERS = 3
 
+# Time to circle back around if a car arrives too early and must wait for the loading/unloading window to open
+MIN_CIRCLE_BACK_TIME_MIN = 1.0
+MAX_CIRCLE_BACK_TIME_MIN = 2.0
+
 # Define the spots in the car loop.  The car loop is a circular path that the cars follow.  The dead spots are areas where the cars cannot stop, so they must continue to the next spot in the loop.
 [CAR_LOOP]
 LAYOUT = [
     "Classroom 1 (Exit)",  # Index 0
     "Classroom 2",         # Index 1
-    "Classroom 3",         # Index 2
-    "Classroom 4",         # Index 3
+    "Classroom 4",         # Index 2
+    "DEAD_SPOT",           # Index 3
     "DEAD_SPOT",           # Index 4
-    "DEAD_SPOT",           # Index 5
-    "Classroom 6 (Mid)",   # Index 6
-    "Classroom 7",         # Index 7
-    "Classroom 8 (Entry)", # Index 8
+    "Classroom 6",         # Index 5
+    "Classroom 7",         # Index 6
+    "Classroom 8 (Entry)", # Index 7
 ]
 
 STUDENT_COUNTS = [
     5, # Classroom 1
     5, # Classroom 2
-    5, # Classroom 3
     5, # Classroom 4
     0, # DEAD_SPOT
     0, # DEAD_SPOT
@@ -62,23 +64,26 @@ STUDENT_COUNTS = [
 # Building 1
 [[WINDOWS]]
 ID = 1
+NAME = "Building 1"
 START_MIN = 0
 DURATION_MIN = 10
-TARGET_SPOTS = [5, 6, 7] # Classroom 5, Classroom 6, Classroom 7   
+TARGET_SPOTS = [5, 6, 7] # Classroom 6, Classroom 7, Classroom 8
 
 # Building 2
 [[WINDOWS]]
 ID = 2
+NAME = "Building 2"
 START_MIN = 10
 DURATION_MIN = 10
-TARGET_SPOTS = [0, 1, 2] # Classroom 1, Classroom 2, Classroom 3
+TARGET_SPOTS = [0, 1] # Classroom 1, Classroom 2
 
 # Kindergarten
 [[WINDOWS]]
 ID = 3
+NAME = "Kindergarten"
 START_MIN = 20
 DURATION_MIN = 10
-TARGET_SPOTS = [3] # Classroom 4
+TARGET_SPOTS = [2]    # Classroom 4
 
 # file output settings
 [OUTPUT]

@@ -1,30 +1,31 @@
 SimulationName,CarID,ArrivalBlock,AssignedClassroom,NumKids,ArrivalTime,ExitTime,WaitTime
-run1,W1_Early_1,EARLY,7,1,0.0,0.62,0.62
-run1,W1_Car_2,RUSH,8,1,0.0,1.23,1.23
-run1,W1_Car_3,RUSH,7,1,0.19,2.02,1.82
-run1,W1_Car_4,RUSH,7,1,1.8,2.68,0.88
-run1,W1_Car_5,RUSH,7,1,3.79,4.43,0.64
-run1,W1_Car_6,RUSH,7,1,4.07,5.18,1.11
-run1,W1_Car_7,RUSH,8,1,5.88,6.56,0.67
-run1,W1_Car_8,RUSH,8,1,6.38,7.26,0.88
-run1,W1_Car_9,RUSH,8,1,7.39,8.04,0.65
-run1,W1_Car_10,RUSH,8,1,7.78,8.8,1.02
-run1,W2_Early_11,EARLY,3,2,7.0,9.48,2.48
-run1,W2_Early_12,EARLY,3,1,7.0,10.14,3.14
-run1,W2_Early_13,EARLY,3,1,7.0,10.86,3.86
-run1,W2_Car_14,RUSH,1,1,10.0,11.49,1.49
-run1,W2_Car_15,RUSH,1,1,12.49,13.31,0.82
-run1,W2_Car_16,RUSH,3,1,14.83,15.56,0.74
-run1,W2_Car_17,RUSH,1,1,15.43,16.22,0.79
-run1,W2_Car_18,RUSH,2,1,18.3,18.98,0.68
-run1,W2_Car_19,RUSH,2,1,18.93,19.67,0.74
-run1,W2_Car_20,RUSH,2,1,19.19,20.35,1.16
-run1,W2_Car_21,RUSH,1,1,19.86,21.03,1.17
-run1,W2_Car_22,RUSH,1,1,20.42,21.72,1.3
-run1,W2_Car_23,RUSH,2,1,22.34,22.99,0.65
-run1,W2_Car_24,RUSH,2,1,22.55,23.75,1.2
-run1,W3_Early_25,EARLY,4,1,17.0,24.45,7.45
-run1,W3_Car_26,RUSH,4,1,22.55,25.21,2.66
-run1,W3_Car_27,RUSH,4,1,25.93,26.69,0.76
-run1,W3_Car_28,RUSH,4,1,26.7,27.47,0.77
-run1,W3_Car_29,RUSH,4,1,26.76,28.13,1.36
+run1,W1_Early_1,EARLY,Classroom 8 (Entry),1,0.0,0.82,0.82
+run1,W1_Early_2,EARLY,Classroom 8 (Entry),1,0.0,1.04,1.04
+run1,W1_Car_4,RUSH,Classroom 6,1,0.13,1.34,1.21
+run1,W1_Car_3,RUSH,Classroom 6,1,0.0,1.6,1.6
+run1,W1_Car_6,RUSH,Classroom 7,1,0.28,1.67,1.38
+run1,W1_Car_5,RUSH,Classroom 8 (Entry),1,0.21,1.76,1.55
+run1,W1_Car_7,RUSH,Classroom 6,1,1.73,2.29,0.56
+run1,W1_Car_8,RUSH,Classroom 8 (Entry),1,1.96,2.63,0.66
+run1,W1_Car_9,RUSH,Classroom 8 (Entry),1,6.58,7.23,0.65
+run1,W1_Car_10,RUSH,Classroom 6,1,7.57,8.29,0.73
+run1,W1_Car_11,RUSH,Classroom 7,1,7.8,8.36,0.55
+run1,W1_Car_12,RUSH,Classroom 7,1,8.07,8.79,0.71
+run1,W1_Car_13,RUSH,Classroom 6,1,8.66,9.22,0.57
+run1,W1_Car_14,RUSH,Classroom 7,1,8.76,9.3,0.54
+run1,W1_Car_15,RUSH,Classroom 7,1,9.36,9.89,0.54
+run1,W2_Early_16,EARLY,Classroom 2,1,7.0,10.61,3.61
+run1,W2_Early_17,EARLY,Classroom 2,1,7.0,11.01,4.01
+run1,W2_Early_18,EARLY,Classroom 1 (Exit),1,7.0,11.32,4.32
+run1,W2_Car_19,RUSH,Classroom 2,1,10.0,11.4,1.4
+run1,W2_Car_20,RUSH,Classroom 2,1,10.78,11.71,0.93
+run1,W2_Car_21,RUSH,Classroom 1 (Exit),1,11.94,12.53,0.59
+run1,W2_Car_22,RUSH,Classroom 1 (Exit),1,15.1,15.76,0.66
+run1,W2_Car_23,RUSH,Classroom 2,1,15.49,16.6,1.11
+run1,W2_Car_24,RUSH,Classroom 1 (Exit),1,15.6,16.81,1.22
+run1,W2_Car_25,RUSH,Classroom 1 (Exit),1,18.64,19.23,0.6
+run1,W3_Early_26,EARLY,Classroom 4,1,17.0,20.59,3.59
+run1,W3_Car_27,RUSH,Classroom 4,1,20.0,20.91,0.91
+run1,W3_Car_28,RUSH,Classroom 4,1,22.01,22.71,0.71
+run1,W3_Car_29,RUSH,Classroom 4,1,22.28,23.06,0.79
+run1,W3_Car_30,RUSH,Classroom 4,1,28.92,29.54,0.62

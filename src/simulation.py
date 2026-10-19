@@ -1,4 +1,5 @@
 import csv
+from os import name
 from turtle import write
 import simpy
 import random
@@ -18,6 +19,9 @@ carWaitTimes = []
 
 # holds data for each of the vehicles
 carRecords = [] 
+
+# Global variable to track the active window ID
+activeWindowId = None
 
 def runSimulation(config, simulationName):
     # run simulation
@@ -51,25 +55,22 @@ def runSimulation(config, simulationName):
 
 
     # what happens when a car arrives            
-    def carProcessing(env, carID, arrivalBlock, carLoop, neededSpot, numKids, arrivalTime = None):
+    def carProcessing(env, carID, arrivalBlock, carLoop, neededSpot, numKids, assignedWindowId, initialArrivalTime, isReloop = False, isFirstW1=False):
         # model a car arriving at school and track it through process
         global studentsDroppedOff, carQueueCount, maxQueueSize, teacherTalks
 
         # car arrived
-        if arrivalTime is None:
-            arrivalTime = env.now
+        if not isReloop and __debug__:
+            print(f"{initialArrivalTime:.2f}: {carID} arrived")
 
-        if __debug__:
-            print(f"{env.now:.2f}: {carID} arrived")
-
-        # if the first spot isn't open, they sit in the queue until it frees up
+        # 1. if the first spot isn't open, they sit in the queue until it frees up
         if not carLoop.isSpotFree(firstLoadingUnloadingSpot):
             carQueueCount += 1
             if (carQueueCount > maxQueueSize):
                 maxQueueSize = carQueueCount
             
             if __debug__:
-                print(f"{env.now:.2f}: {carID} joined the queue. Current queue size: {carQueueCount} cars.")
+                print(f"{initialArrivalTime:.2f}: {carID} joined the queue. Current queue size: {carQueueCount} cars.")
             
             # wait until first spot opens up
             while not carLoop.isSpotFree(firstLoadingUnloadingSpot):
@@ -78,17 +79,31 @@ def runSimulation(config, simulationName):
             # car no longer in queue
             carQueueCount -= 1
 
-        # car enters the loading/unloading zone
-        with carLoop.spots[firstLoadingUnloadingSpot].request() as req:
-            yield req
-            carLoop.spotOccupants[firstLoadingUnloadingSpot] = carID
-            currentSpot = firstLoadingUnloadingSpot
-            if __debug__:
-                print(f"{env.now:.2f}: {carID} entered the loading/unloading zone. Current spot: {currentSpot}, Needed Spot: {neededSpot}")
+        # 2. car enters the car loop and occupies the first spot
+        currentSpot = firstLoadingUnloadingSpot
+        req = carLoop.spots[firstLoadingUnloadingSpot].request()
+        yield req
+        carLoop.spotOccupants[firstLoadingUnloadingSpot] = carID
 
-            # car moves forward, spot by spot, until it reaches the needed spot, then it loads/unloads, then it continues to move forward until it exits
-            while currentSpot >= 0:
-                if currentSpot == neededSpot:
+        if __debug__:
+            if not isReloop:
+                print(f"{env.now:.2f}: {carID} entered the car loop at position {firstLoadingUnloadingSpot}, looking for {neededSpot}.")
+            else:
+                print(f"{env.now:.2f}: {carID} re-entered the car loop at position {firstLoadingUnloadingSpot}, , looking for {neededSpot}.")
+
+        droppedSuccessfully = False
+
+        # 3. car moves forward, spot by spot
+        while currentSpot >= 0:
+            if currentSpot == neededSpot:
+                if isFirstW1:
+                    if __debug__:
+                        print(f"{env.now:.2f}: {carID} (First Window 1 car) arrived at {currentSpot} early and is waiting for Window {assignedWindowId} to open.")
+
+                    while activeWindowId != assignedWindowId:
+                        yield env.timeout(0.1)
+                
+                if activeWindowId == assignedWindowId:
                     loadUnloadDuration = random.uniform(config["MIN_TIME_LOAD_UNLOAD_MIN"], config["MAX_TIME_LOAD_UNLOAD_MIN"])
                     # increase the load unload time if there is more than 1 kid
                     loadUnloadDuration *= (1.0 if numKids == 1 else 1.3)
@@ -97,61 +112,70 @@ def runSimulation(config, simulationName):
                     if random.random() < config["CHANCE_OF_TEACHER_TALK"]:
                         teacherTalks += 1
                         loadUnloadDuration += random.uniform(config["MIN_TEACHER_TALK_TIME_MIN"], config["MAX_TEACHER_TALK_TIME_MIN"])
-                        
                         if __debug__:
                             print(f"{env.now:.2f}: {carID} had a teacher talk")
-                        
-                    yield env.timeout(loadUnloadDuration)
-
+                    
                     if __debug__:
                         print(f"{env.now:.2f}: {carID} completed loading/unloading of {numKids} kids")
-
+                    yield env.timeout(loadUnloadDuration)
                     studentsDroppedOff += numKids
+                    droppedSuccessfully = True
+                
 
-                nextSpot = currentSpot - 1
-                if (nextSpot >= 0):
-                    # wait for space to clear
-                    while not carLoop.isSpotFree(nextSpot):
-                        yield env.timeout(0.05)
+            nextSpot = currentSpot - 1
+            if (nextSpot >= 0):
+                nextReq = carLoop.spots[nextSpot].request()
+                yield nextReq
+                carLoop.spotOccupants[nextSpot] = carID
+                carLoop.spotOccupants[currentSpot] = None
+                carLoop.spots[currentSpot].release(req)
 
-                    # move forward
-                    with carLoop.spots[nextSpot].request() as nextReq:
-                        yield nextReq
-                        carLoop.spotOccupants[nextSpot] = carID
-                        carLoop.spotOccupants[currentSpot] = None
+                if __debug__:
+                    print(f"{env.now:.2f}: {carID} moved forward. Current spot: {nextSpot}")
 
-                        # time to move to the next spot
-                        driveDuration = random.uniform(config["MIN_ZONE_MOVE_TIME_MIN"], config["MAX_ZONE_MOVE_TIME_MIN"])
-                        yield env.timeout(driveDuration)
+                # time to move to the next spot
+                driveDuration = random.uniform(config["MIN_ZONE_MOVE_TIME_MIN"], config["MAX_ZONE_MOVE_TIME_MIN"])
+                yield env.timeout(driveDuration)
+                req = nextReq
+                currentSpot = nextSpot
+            else:
+                # Made to exit point
+                carLoop.spotOccupants[currentSpot] = None
+                carLoop.spots[currentSpot].release(req)
 
-                        currentSpot = nextSpot
-
-                        if __debug__:
-                            print(f"{env.now:.2f}: {carID} moved forward. Current spot: {currentSpot}")
-                else:
-                    # Made to exit point
-                    carLoop.spotOccupants[currentSpot] = None
-
+                if droppedSuccessfully:
                     # calculate metrics for this car
                     exitTime = env.now
-                    totalTimeSpent = exitTime - arrivalTime
+                    totalTimeSpent = exitTime - initialArrivalTime
                     carWaitTimes.append(totalTimeSpent)
-
-                    if __debug__:
-                        print(f"{env.now:.2f}: {carID} exited. (Total processing time: {totalTimeSpent:.2f} mins)")
 
                     carRecords.append({
                         "SimulationName": simulationName,
                         "CarID": carID,
                         "ArrivalBlock": arrivalBlock,
                         # Add 1 to align because zero based is weird for some folks
-                        "AssignedClassroom": neededSpot + 1,
+                        "AssignedClassroom": carloopLayout[neededSpot],
                         "NumKids": numKids,
-                        "ArrivalTime": round(arrivalTime, 2),
+                        "ArrivalTime": round(initialArrivalTime, 2),
                         "ExitTime": round(exitTime, 2),
                         "WaitTime": round(totalTimeSpent, 2)
                     })
-                    break
+
+                    if __debug__:
+                        print(f"{env.now:.2f}: {carID} exited. (Total processing time: {totalTimeSpent:.2f} mins)")
+
+                else:
+                    # Car was early and must circle back around
+                    if __debug__:
+                        print(f"{env.now:.2f}: {carID} was too early for Window {assignedWindowId}! Circling around the block...")
+                    
+                    #circleBackDuration = random.uniform(config["MIN_CIRCLE_BACK_TIME_MIN"], config["MAX_CIRCLE_BACK_TIME_MIN"])
+                    #yield env.timeout(circleBackDuration)
+                
+                    # Spawn the exact same car process process again, maintaining its initial arrival timestamp
+                    env.process(carProcessing(env, carID, "EARLY", carLoop, neededSpot, numKids, assignedWindowId, initialArrivalTime, isReloop=True, isFirstW1=False))
+                break
+   
 
     def generateCarRosters(targetSpotPool):
         # precalculate the entire car config based on remaining class rosters
@@ -174,43 +198,47 @@ def runSimulation(config, simulationName):
        
     # simulate cars 
     def carGenerator(env, carLoop):
-        global carQueueCount, maxQueueSize
+        global carQueueCount, maxQueueSize, activeWindowId
         carCount = 0
 
         # Process each window in the config
         for window in config["WINDOWS"]:
             windowID = window["ID"]
+            windowName = window["NAME"]
             startTime = window["START_MIN"]
             duration = window["DURATION_MIN"]
             targetSpots = window["TARGET_SPOTS"]
 
             # Build the car roster for this window
             windowCarRoster = generateCarRosters(targetSpots)
+
             if not windowCarRoster:
                 continue  # Skip this window if there are no cars to generate
 
             if __debug__:
-                print(f"{env.now:.2f}: Starting window {windowID} at {startTime} mins for duration {duration} mins with target spots {targetSpots}. Total cars to generate: {len(windowCarRoster)}")
-
-            # Early arrivers for the window
-            numEarlyCars = min(random.randint(config["MIN_NUM_EARLY_ARRIVERS"], config["MAX_NUM_EARLY_ARRIVERS"]), len(windowCarRoster))
+                print(f"\n====== Preparing {windowName} Configuration =====")
 
             # Determine exact arrival times for early cars
             # For first window, they sit at 0.00, for window 2+, they arrive 3 minutes before their window starts
             # TODO: Make this 3 minutes configurable in the config file
-            earlyArrivalTimes = 0.0 if windowID == 1 else max(0.0, startTime - 3.0)  
+            earlyArrivalTime = 0.0 if windowID == 1 else max(0.0, startTime - 3.0)  
 
-            if env.now < earlyArrivalTimes:
-                yield env.timeout(earlyArrivalTimes - env.now)
+            if env.now < earlyArrivalTime:
+                yield env.timeout(earlyArrivalTime - env.now)
+
+            # Early arrivers for the window
+            numEarlyCars = min(random.randint(config["MIN_NUM_EARLY_ARRIVERS"], config["MAX_NUM_EARLY_ARRIVERS"]), len(windowCarRoster))
 
             if __debug__:
-                 print(f"[Window {windowID} Pre-Arrival] {numEarlyCars} early cars stacking up at minute {env.now:.2f}.")
-
-                    # Queue up the early arrivals sequentially before the window opens
-            for _ in range(numEarlyCars):
+                 print(f"Injecting {numEarlyCars} early arrivals directly into the loop infrastructure.")
+           
+            # Queue up the early arrivals sequentially before the window opens
+            for i in range(numEarlyCars):
                 carCount += 1
                 targetSpot, numKids = windowCarRoster.pop(0)
-                env.process(carProcessing(env, f"W{windowID}_Early_{carCount}", "EARLY", carLoop, targetSpot, numKids, arrivalTime=earlyArrivalTimes))
+                # Mark the first car of the first window
+                isFirstW1 = (windowID == 1 and i==0)  
+                env.process(carProcessing(env, f"W{windowID}_Early_{carCount}", "EARLY", carLoop, targetSpot, numKids, windowID, earlyArrivalTime, isFirstW1=isFirstW1))
                 # Micro-delay ensures chronological order within SimPy's scheduler
                 yield env.timeout(0.0001)
             
@@ -224,16 +252,21 @@ def runSimulation(config, simulationName):
             if env.now < startTime:
                 yield env.timeout(startTime - env.now)
 
+            activeWindowId = windowID
+
             if __debug__:
-                print(f"{env.now:.2f}: --- WINDOW {windowID} RUSH HOUR OPEN ---")
+                print(f"{env.now:.2f}: --- {windowName} RUSH HOUR OPEN ---")
         
             # Stream the remaining rolling traffic for this window
             while windowCarRoster:
                 carCount += 1
                 targetSpot, numKids = windowCarRoster.pop(0)
-                env.process(carProcessing(env, f"W{windowID}_Car_{carCount}", "RUSH", carLoop, targetSpot, numKids))
+                env.process(carProcessing(env, f"W{windowID}_Car_{carCount}", "RUSH", carLoop, targetSpot, numKids, windowID, env.now, isFirstW1=False))
                 if windowCarRoster:
                     yield env.timeout(random.expovariate(1.0 / windowInterval))
+
+            yield env.timeout((startTime + duration) - env.now)
+            activeWindowId = None
 
     
     ############################
