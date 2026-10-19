@@ -1,57 +1,85 @@
 # Configuration settings for the simulation
 
 # seed for randomizer
-randomSeed = 42
+RANDOM_SEED = 42
 
 # Loading/Unloading window
-loadingUnloadingWindowMinutes = 15
+LOADING_UNLOADING_WINDOW_MIN = 15
 
 # how often cars arrive
-averageArrivalIntervalMinutes = 0.5
+AVG_ARRIVAL_INTERVAL_MIN = 0.5
 
-# peak window
-peakStartMinute = 5
-peakDurationMin = 10
-peakHourRatio = 0.9
+# peak window (note that these are offsets from the start of the loading/unloading window)
+PEAK_START_MIN = 5
+PEAK_DURATION_MIN = 10
 
-# loading/unloading time in seconds
-minTimeLoadUnloadMinutes = 0.5
-maxTimeLoadUnloadMinutes = 1
+# this is the ratio of peak time to the total loading/unloading window.  In other words, this percentage of cars fall during the peak window
+PEAK_TIME_RATIO = 0.9
+
+# loading/unloading time in minutes
+MIN_TIME_LOAD_UNLOAD_MIN = 0.15
+MAX_TIME_LOAD_UNLOAD_MIN = 0.30
 
 # chance of a teacher talking to a parent and the duration
-teacherTalkChance = 0.05
-minTeacherTalkTimeMinutes = 0.5
-maxTeacherTalkTimeMinutes = 1
+CHANCE_OF_TEACHER_TALK = 0.05
+MIN_TEACHER_TALK_TIME_MIN = 0.25
+MAX_TEACHER_TALK_TIME_MIN = 0.5
 
 # time to move from one loading/unloading zone to the next
-minZoneMoveTimeMinutes = 0.04 # 2.5 seconds
-maxZoneMoveTimeMinutes = 0.08 # 5 seconds
+MIN_ZONE_MOVE_TIME_MIN = 0.03 # 2.5 seconds
+MAX_ZONE_MOVE_TIME_MIN = 0.08 # 5 seconds
 
-# early arrivers
-minNumEarlyArrivers = 1
-maxNumEarlyArrivers = 3
+# Defines the set of cars that arrive before the start of the loading/unloading window
+MIN_NUM_EARLY_ARRIVERS = 1
+MAX_NUM_EARLY_ARRIVERS = 3
 
-# loading/unloading zone definition
-[[loadingUnloadingZones]]
-name = "Room 1"
-numStudents = 20
+# Define the spots in the car loop.  The car loop is a circular path that the cars follow.  The dead spots are areas where the cars cannot stop, so they must continue to the next spot in the loop.
+[CAR_LOOP]
+LAYOUT = [
+    "Classroom 1 (Exit)",  # Index 0
+    "Classroom 2",         # Index 1
+    "Classroom 3",         # Index 2
+    "Classroom 4",         # Index 3
+    "DEAD_SPOT",           # Index 4
+    "DEAD_SPOT",           # Index 5
+    "Classroom 6 (Mid)",   # Index 6
+    "Classroom 7",         # Index 7
+    "Classroom 8 (Entry)", # Index 8
+]
 
-[[loadingUnloadingZones]]
-name = "Room 2"
-numStudents = 20
+STUDENT_COUNTS = [
+    5, # Classroom 1
+    5, # Classroom 2
+    5, # Classroom 3
+    5, # Classroom 4
+    0, # DEAD_SPOT
+    0, # DEAD_SPOT
+    5, # Classroom 6
+    5, # Classroom 7
+    5, # Classroom 8
+]
 
-[[loadingUnloadingZones]]
-name = "Room 3"
-numStudents = 20
+# Building 1
+[[WINDOWS]]
+ID = 1
+START_MIN = 0
+DURATION_MIN = 10
+TARGET_SPOTS = [5, 6, 7] # Classroom 5, Classroom 6, Classroom 7   
 
-##[[loadingUnloadingZones]]
-##name = "Room 4"
-##numStudents = 15
+# Building 2
+[[WINDOWS]]
+ID = 2
+START_MIN = 10
+DURATION_MIN = 10
+TARGET_SPOTS = [0, 1, 2] # Classroom 1, Classroom 2, Classroom 3
 
-##[[loadingUnloadingZones]]
-##name = "Room 5"
-##numStudents = 15
+# Kindergarten
+[[WINDOWS]]
+ID = 3
+START_MIN = 20
+DURATION_MIN = 10
+TARGET_SPOTS = [3] # Classroom 4
 
-##[[loadingUnloadingZones]]
-##name = "Room 6"
-##numStudents = 15
+# file output settings
+[OUTPUT]
+CSV_FILENAME = "carRecords.csv"
