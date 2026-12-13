@@ -1,24 +1,39 @@
 # Configuration settings for the simulation
 
 # seed for randomizer
-RANDOM_SEED = 42
+MASTER_RANDOM_SEED = 42
+
+# number of simulation runs to perform
+NUM_SIMULATION_RUNS = 100
 
 # Loading/Unloading window
 LOADING_UNLOADING_WINDOW_MIN = 15
 
-# how often cars arrive
-AVG_ARRIVAL_INTERVAL_MIN = 0.5
-
-# peak window (note that these are offsets from the start of the loading/unloading window)
-PEAK_START_MIN = 5
-PEAK_DURATION_MIN = 10
-
-# this is the ratio of peak time to the total loading/unloading window.  In other words, this percentage of cars fall during the peak window
-PEAK_TIME_RATIO = 0.9
-
 # loading/unloading time in minutes
 MIN_TIME_LOAD_UNLOAD_MIN = 0.15
 MAX_TIME_LOAD_UNLOAD_MIN = 0.30
+
+AVG_ROOM_LOAD_UNLOAD_DURATION_MIN = [
+    ## Room 1
+    0.15,
+    ## Room 2
+    0.15,
+    ## Room 4 (kindergarten)
+    0.28,
+    ## DEAD_SPOT
+    0.0,
+    ## DEAD_SPOT
+    0.0,
+    ## Room 6
+    0.15,
+    ## Room 7
+    0.15,
+    ## Room 8
+    0.15,
+]
+
+# adjustment factor for multiple kids
+MULTIPLE_KIDS_ADJUSTMENT_FACTOR = 1.25
 
 # chance of a teacher talking to a parent and the duration
 CHANCE_OF_TEACHER_TALK = 0.05
@@ -26,16 +41,12 @@ MIN_TEACHER_TALK_TIME_MIN = 0.25
 MAX_TEACHER_TALK_TIME_MIN = 0.5
 
 # time to move from one loading/unloading zone to the next
-MIN_ZONE_MOVE_TIME_MIN = 0.03 # 2.5 seconds
-MAX_ZONE_MOVE_TIME_MIN = 0.08 # 5 seconds
+MIN_ZONE_MOVE_TIME_MIN = 0.025 # 1.5 seconds
+MAX_ZONE_MOVE_TIME_MIN = 0.05  # 3 seconds
 
 # Defines the set of cars that arrive before the start of the loading/unloading window
 MIN_NUM_EARLY_ARRIVERS = 1
 MAX_NUM_EARLY_ARRIVERS = 3
-
-# Time to circle back around if a car arrives too early and must wait for the loading/unloading window to open
-MIN_CIRCLE_BACK_TIME_MIN = 1.0
-MAX_CIRCLE_BACK_TIME_MIN = 2.0
 
 # Define the spots in the car loop.  The car loop is a circular path that the cars follow.  The dead spots are areas where the cars cannot stop, so they must continue to the next spot in the loop.
 [CAR_LOOP]
@@ -60,6 +71,26 @@ STUDENT_COUNTS = [
     22, # Classroom 7
     15, # Classroom 8
 ]
+
+## Defines the loading/unloading windows 
+
+# Building 1
+[[WINDOWS]]
+ID = 1
+NAME = "Building 1"
+TARGET_SPOTS = [5, 6, 7] # Classroom 6, Classroom 7, Classroom 8
+
+# Building 2
+[[WINDOWS]]
+ID = 2
+NAME = "Building 2"
+TARGET_SPOTS = [0, 1] # Classroom 1, Classroom 2
+
+# Kindergarten
+[[WINDOWS]]
+ID = 3
+NAME = "Kindergarten"
+TARGET_SPOTS = [2]    # Classroom 4 (Kindergarten)
 
 
 # file output settings

@@ -9,26 +9,75 @@ ID = 1
 NAME = "Scenario 1"
 DESCRIPTION = "Baseline scenario equal to current state"
 
-# Building 1
+## the IDs here must map to the corresponding windows defined in the configuration file for the simulation.  This just defines
+## the start times and durations
 [[SCENARIO.WINDOW]]
 ID = 1
-NAME = "Building 1"
 START_MIN = 0
 DURATION_MIN = 10
-TARGET_SPOTS = [5, 6, 7] # Classroom 6, Classroom 7, Classroom 8
 
-# Building 2
 [[SCENARIO.WINDOW]]
 ID = 2
-NAME = "Building 2"
 START_MIN = 10
 DURATION_MIN = 10
-TARGET_SPOTS = [0, 1] # Classroom 1, Classroom 2
 
-# Kindergarten
 [[SCENARIO.WINDOW]]
 ID = 3
-NAME = "Kindergarten"
 START_MIN = 20
 DURATION_MIN = 10
-TARGET_SPOTS = [2]    # Classroom 4 (Kindergarten)
+
+# ==========================================
+# SCENARIO 2: 12 minute windows
+#  00:00 - Building 1
+#  00:12 - Building 2
+#  00:24 - Kindergarten
+# ==========================================
+[[SCENARIO]]
+ID = 2
+NAME = "Scenario 2"
+DESCRIPTION = "12m windows"
+
+## the IDs here must map to the corresponding windows defined in the configuration file for the simulation.  This just defines
+## the start times and durations
+[[SCENARIO.WINDOW]]
+ID = 1
+START_MIN = 0
+DURATION_MIN = 12
+
+[[SCENARIO.WINDOW]]
+ID = 2
+START_MIN = 12
+DURATION_MIN = 12
+
+[[SCENARIO.WINDOW]]
+ID = 3
+START_MIN = 24
+DURATION_MIN = 12
+
+# ==========================================
+# SCENARIO 3: 14 minute windows
+#  00:00 - Building 1
+#  00:14 - Building 2
+#  00:28 - Kindergarten
+# ==========================================
+[[SCENARIO]]
+ID = 3
+NAME = "Scenario 3"
+DESCRIPTION = "14m windows"
+
+## the IDs here must map to the corresponding windows defined in the configuration file for the simulation.  This just defines
+## the start times and durations
+[[SCENARIO.WINDOW]]
+ID = 1
+START_MIN = 0
+DURATION_MIN = 14
+
+[[SCENARIO.WINDOW]]
+ID = 2
+START_MIN = 14
+DURATION_MIN = 14
+
+[[SCENARIO.WINDOW]]
+ID = 3
+START_MIN = 28
+DURATION_MIN = 14

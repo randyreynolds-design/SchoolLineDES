@@ -1,24 +1,90 @@
+            if not windowCarRoster:
+                continue  # Skip this window if there are no cars to generate
 
-# Building 1
-[[WINDOWS]]
-ID = 1
-NAME = "Building 1"
-START_MIN = 0
-DURATION_MIN = 10
-TARGET_SPOTS = [5, 6, 7] # Classroom 6, Classroom 7, Classroom 8
+            if __debug__:
+                print(f"\n====== Preparing {windowName} Configuration =====")
 
-# Building 2
-[[WINDOWS]]
-ID = 2
-NAME = "Building 2"
-START_MIN = 10
-DURATION_MIN = 10
-TARGET_SPOTS = [0, 1] # Classroom 1, Classroom 2
+            if windowID == 1:
+                earlyArrivalTime = 0.0
+            else:
+                earlyArrivalTime = env.now if env.now < startTime else max(env.now, startTime - 3.0)
 
-# Kindergarten
-[[WINDOWS]]
-ID = 3
-NAME = "Kindergarten"
-START_MIN = 20
-DURATION_MIN = 10
-TARGET_SPOTS = [2]    # Classroom 4 (Kindergarten)
+            if env.now < earlyArrivalTime:
+                yield env.timeout(earlyArrivalTime - env.now)
+
+            # Early arrivers for the window
+            numEarlyCars = min(rng.randint(config["MIN_NUM_EARLY_ARRIVERS"], config["MAX_NUM_EARLY_ARRIVERS"]), len(windowCarRoster))
+
+            if __debug__:
+                 print(f"{env.now:.2f}: Injecting {numEarlyCars} early arrivals directly into the loop infrastructure.")
+           
+            # Queue up the early arrivals sequentially before the window opens
+            for i in range(numEarlyCars):
+                carCount += 1
+                targetSpot, numKids = windowCarRoster.pop(0)
+                # Mark the first car of the first window
+                isFirstW1 = (windowID == 1 and i==0)  
+                pendingEarlyByWindow[windowID] += 1
+                env.process(
+                    carProcessing(env, 
+                                  rng, 
+                                  scenario, 
+                                  f"W{windowID}_Early_{carCount}", 
+                                  "EARLY", 
+                                  carLoop, 
+                                  targetSpot, 
+                                  numKids, 
+                                  windowID, 
+                                  windowName,
+                                  earlyArrivalTime, 
+                                  isReloop = False, 
+                                  isFirstW1=isFirstW1, 
+                                  isEarly = True))
+                # Micro-delay ensures chronological order within SimPy's scheduler
+                yield env.timeout(0.0001)
+            
+            # Calculate the rolling interval for the remaining cars in the wave
+            if windowCarRoster:
+                windowInterval = duration / len(windowCarRoster)
+            else:
+                windowInterval = 1.0
+
+            # Wait and hold the rolling spawner until the formal window opens
+            if env.now < startTime:
+                yield env.timeout(startTime - env.now)
+            
+            activeWindowId = windowID
+            openedWindows.add(windowID)
+
+            if __debug__:
+                print(f"{env.now:.2f}: --- {windowName} RUSH HOUR OPEN ---")
+
+            safetyWaitTime = env.now + 0.01
+            while pendingEarlyByWindow[windowID] > 0 and env.now < safetyWaitTime:
+                yield env.timeout(0.05)
+        
+            # Stream the remaining rolling traffic for this window
+            while windowCarRoster:
+                carCount += 1
+                targetSpot, numKids = windowCarRoster.pop(0)
+                env.process(
+                    carProcessing(env, 
+                                  rng, 
+                                  scenario, 
+                                  f"W{windowID}_Car_{carCount}", 
+                                  "RUSH", 
+                                  carLoop, 
+                                  targetSpot, 
+                                  numKids, 
+                                  windowID, 
+                                  windowName, 
+                                  env.now, 
+                                  isReloop=False, 
+                                  isFirstW1=False, 
+                                  isEarly=False))
+                if windowCarRoster:
+                    yield env.timeout(rng.expovariate(1.0 / windowInterval))
+
+            remainingWindowTime = max(0.0, (startTime + duration) - env.now)
+            yield env.timeout(remainingWindowTime)
+            activeWindowId = None
