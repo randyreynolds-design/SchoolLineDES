@@ -1,0 +1,24 @@
+
+# Building 1
+[[WINDOWS]]
+ID = 1
+NAME = "Building 1"
+START_MIN = 0
+DURATION_MIN = 10
+TARGET_SPOTS = [5, 6, 7] # Classroom 6, Classroom 7, Classroom 8
+
+# Building 2
+[[WINDOWS]]
+ID = 2
+NAME = "Building 2"
+START_MIN = 10
+DURATION_MIN = 10
+TARGET_SPOTS = [0, 1] # Classroom 1, Classroom 2
+
+# Kindergarten
+[[WINDOWS]]
+ID = 3
+NAME = "Kindergarten"
+START_MIN = 20
+DURATION_MIN = 10
+TARGET_SPOTS = [2]    # Classroom 4 (Kindergarten)

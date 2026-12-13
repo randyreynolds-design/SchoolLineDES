@@ -22,8 +22,9 @@ carRecords = []
 
 # Global variable to track the active window ID
 activeWindowId = None
+openedWindows = set()
 
-def runSimulation(config, simulationName):
+def runSimulation(config, scenario, simulationSeed):
     # run simulation
     if __debug__:
         print("simulation started")
@@ -55,7 +56,7 @@ def runSimulation(config, simulationName):
 
 
     # what happens when a car arrives            
-    def carProcessing(env, carID, arrivalBlock, carLoop, neededSpot, numKids, assignedWindowId, initialArrivalTime, isReloop = False, isFirstW1=False):
+    def carProcessing(env, carID, arrivalBlock, carLoop, neededSpot, numKids, assignedWindowId, assignedWindowName, initialArrivalTime, isReloop = False, isFirstW1=False):
         # model a car arriving at school and track it through process
         global studentsDroppedOff, carQueueCount, maxQueueSize, teacherTalks
 
@@ -96,14 +97,14 @@ def runSimulation(config, simulationName):
         # 3. car moves forward, spot by spot
         while currentSpot >= 0:
             if currentSpot == neededSpot:
-                if isFirstW1:
+                if isFirstW1 and assignedWindowId not in openedWindows:
                     if __debug__:
                         print(f"{env.now:.2f}: {carID} (First Window 1 car) arrived at {currentSpot} early and is waiting for Window {assignedWindowId} to open.")
 
-                    while activeWindowId != assignedWindowId:
+                    while assignedWindowId not in openedWindows:
                         yield env.timeout(0.1)
                 
-                if activeWindowId == assignedWindowId:
+                if assignedWindowId in openedWindows and not droppedSuccessfully:
                     loadUnloadDuration = random.uniform(config["MIN_TIME_LOAD_UNLOAD_MIN"], config["MAX_TIME_LOAD_UNLOAD_MIN"])
                     # increase the load unload time if there is more than 1 kid
                     loadUnloadDuration *= (1.0 if numKids == 1 else 1.3)
@@ -115,12 +116,14 @@ def runSimulation(config, simulationName):
                         if __debug__:
                             print(f"{env.now:.2f}: {carID} had a teacher talk")
                     
-                    if __debug__:
-                        print(f"{env.now:.2f}: {carID} completed loading/unloading of {numKids} kids")
                     yield env.timeout(loadUnloadDuration)
                     studentsDroppedOff += numKids
                     droppedSuccessfully = True
-                
+
+                    if __debug__:
+                        print(f"{env.now:.2f}: {carID} completed loading/unloading of {numKids} kids")
+
+
 
             nextSpot = currentSpot - 1
             if (nextSpot >= 0):
@@ -130,14 +133,15 @@ def runSimulation(config, simulationName):
                 carLoop.spotOccupants[currentSpot] = None
                 carLoop.spots[currentSpot].release(req)
 
-                if __debug__:
-                    print(f"{env.now:.2f}: {carID} moved forward. Current spot: {nextSpot}")
-
                 # time to move to the next spot
                 driveDuration = random.uniform(config["MIN_ZONE_MOVE_TIME_MIN"], config["MAX_ZONE_MOVE_TIME_MIN"])
                 yield env.timeout(driveDuration)
                 req = nextReq
                 currentSpot = nextSpot
+
+                if __debug__:
+                    print(f"{env.now:.2f}: {carID} moved forward. Current spot: {nextSpot}")
+
             else:
                 # Made to exit point
                 carLoop.spotOccupants[currentSpot] = None
@@ -150,9 +154,10 @@ def runSimulation(config, simulationName):
                     carWaitTimes.append(totalTimeSpent)
 
                     carRecords.append({
-                        "SimulationName": simulationName,
+                        "ScenarioName": scenario["NAME"],
                         "CarID": carID,
                         "ArrivalBlock": arrivalBlock,
+                        "AssignedWindow": assignedWindowId,
                         # Add 1 to align because zero based is weird for some folks
                         "AssignedClassroom": carloopLayout[neededSpot],
                         "NumKids": numKids,
@@ -173,7 +178,7 @@ def runSimulation(config, simulationName):
                     #yield env.timeout(circleBackDuration)
                 
                     # Spawn the exact same car process process again, maintaining its initial arrival timestamp
-                    env.process(carProcessing(env, carID, "EARLY", carLoop, neededSpot, numKids, assignedWindowId, initialArrivalTime, isReloop=True, isFirstW1=False))
+                    env.process(carProcessing(env, carID, "EARLY", carLoop, neededSpot, numKids, assignedWindowId, assignedWindowName, initialArrivalTime, isReloop=True, isFirstW1=False))
                 break
    
 
@@ -202,7 +207,7 @@ def runSimulation(config, simulationName):
         carCount = 0
 
         # Process each window in the config
-        for window in config["WINDOWS"]:
+        for window in scenario["WINDOW"]:
             windowID = window["ID"]
             windowName = window["NAME"]
             startTime = window["START_MIN"]
@@ -238,7 +243,7 @@ def runSimulation(config, simulationName):
                 targetSpot, numKids = windowCarRoster.pop(0)
                 # Mark the first car of the first window
                 isFirstW1 = (windowID == 1 and i==0)  
-                env.process(carProcessing(env, f"W{windowID}_Early_{carCount}", "EARLY", carLoop, targetSpot, numKids, windowID, earlyArrivalTime, isFirstW1=isFirstW1))
+                env.process(carProcessing(env, f"W{windowID}_Early_{carCount}", "EARLY", carLoop, targetSpot, numKids, windowID, windowName,earlyArrivalTime, isFirstW1=isFirstW1))
                 # Micro-delay ensures chronological order within SimPy's scheduler
                 yield env.timeout(0.0001)
             
@@ -253,6 +258,7 @@ def runSimulation(config, simulationName):
                 yield env.timeout(startTime - env.now)
 
             activeWindowId = windowID
+            openedWindows.add(windowID)
 
             if __debug__:
                 print(f"{env.now:.2f}: --- {windowName} RUSH HOUR OPEN ---")
@@ -261,11 +267,12 @@ def runSimulation(config, simulationName):
             while windowCarRoster:
                 carCount += 1
                 targetSpot, numKids = windowCarRoster.pop(0)
-                env.process(carProcessing(env, f"W{windowID}_Car_{carCount}", "RUSH", carLoop, targetSpot, numKids, windowID, env.now, isFirstW1=False))
+                env.process(carProcessing(env, f"W{windowID}_Car_{carCount}", "RUSH", carLoop, targetSpot, numKids, windowID, windowName, env.now, isFirstW1=False))
                 if windowCarRoster:
                     yield env.timeout(random.expovariate(1.0 / windowInterval))
 
-            yield env.timeout((startTime + duration) - env.now)
+            remainingWindowTime = max(0.0, (startTime + duration) - env.now)
+            yield env.timeout(remainingWindowTime)
             activeWindowId = None
 
     
@@ -275,7 +282,7 @@ def runSimulation(config, simulationName):
 
     # only set a seed if we are in debug mode
     if __debug__:
-        random.seed(config["RANDOM_SEED"])
+        random.seed(simulationSeed)
 
     env = simpy.Environment()
     
@@ -293,7 +300,7 @@ def runSimulation(config, simulationName):
 
     # write car records to CSV file
     csvFilename = config["OUTPUT"]["CSV_FILENAME"]
-    csvHeaders = ["SimulationName", "CarID", "ArrivalBlock", "AssignedClassroom", "NumKids", "ArrivalTime", "ExitTime", "WaitTime"]
+    csvHeaders = ["ScenarioName", "CarID", "ArrivalBlock", "AssignedWindow", "AssignedClassroom", "NumKids", "ArrivalTime", "ExitTime", "WaitTime"]
     with open(csvFilename, "w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=csvHeaders)
         writer.writeheader()

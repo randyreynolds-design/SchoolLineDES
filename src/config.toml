@@ -40,50 +40,27 @@ MAX_CIRCLE_BACK_TIME_MIN = 2.0
 # Define the spots in the car loop.  The car loop is a circular path that the cars follow.  The dead spots are areas where the cars cannot stop, so they must continue to the next spot in the loop.
 [CAR_LOOP]
 LAYOUT = [
-    "Classroom 1 (Exit)",  # Index 0
-    "Classroom 2",         # Index 1
-    "Classroom 4",         # Index 2
-    "DEAD_SPOT",           # Index 3
-    "DEAD_SPOT",           # Index 4
-    "Classroom 6",         # Index 5
-    "Classroom 7",         # Index 6
-    "Classroom 8 (Entry)", # Index 7
+    "Room 1 (5th/6th Grade)", # Index 0, Classroom 1 (Exit)
+    "Room 2 (3rd/4th Grade)", # Index 1
+    "Room 4 (Kindergarten)",  # Index 2
+    "DEAD_SPOT",              # Index 3
+    "DEAD_SPOT",              # Index 4
+    "Room 6 (3rd/4th Grade)", # Index 5
+    "Room 7 (1st/2nd Grade)", # Index 6
+    "Room 8 (1st/2nd Grade)", # Index 7, Classroom 8 (Entry)
 ]
 
 STUDENT_COUNTS = [
-    5, # Classroom 1
-    5, # Classroom 2
-    5, # Classroom 4
-    0, # DEAD_SPOT
-    0, # DEAD_SPOT
-    5, # Classroom 6
-    5, # Classroom 7
-    5, # Classroom 8
+    19, # Classroom 1
+    13, # Classroom 2
+    19, # Classroom 4
+    0,  # DEAD_SPOT
+    0,  # DEAD_SPOT
+    17, # Classroom 6
+    22, # Classroom 7
+    15, # Classroom 8
 ]
 
-# Building 1
-[[WINDOWS]]
-ID = 1
-NAME = "Building 1"
-START_MIN = 0
-DURATION_MIN = 10
-TARGET_SPOTS = [5, 6, 7] # Classroom 6, Classroom 7, Classroom 8
-
-# Building 2
-[[WINDOWS]]
-ID = 2
-NAME = "Building 2"
-START_MIN = 10
-DURATION_MIN = 10
-TARGET_SPOTS = [0, 1] # Classroom 1, Classroom 2
-
-# Kindergarten
-[[WINDOWS]]
-ID = 3
-NAME = "Kindergarten"
-START_MIN = 20
-DURATION_MIN = 10
-TARGET_SPOTS = [2]    # Classroom 4
 
 # file output settings
 [OUTPUT]
